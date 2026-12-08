@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050b18">
+<link rel="icon" href="data:,">
+<title>WiFi Speed Test — ওয়াইফাই স্পিড টেস্ট | WiFi Speed Tracker</title>
+<meta name="description" content="WiFi Speed Test: check your real internet download speed, upload speed, ping and jitter in seconds. ওয়াইফাই স্পিড টেস্ট করুন — আপনার আসল ডাউনলোড ও আপলোড স্পিড, পিং মাপুন ফ্রিতে।">
+<meta name="keywords" content="wifi speed test, wifi speed tracker, internet speed test, download speed test, upload speed, ping test, ওয়াইফাই স্পিড টেস্ট, ইন্টারনেট স্পিড টেস্ট, ডাউনলোড স্পিড, আপলোড স্পিড">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Global Touch Infinity">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WiFi Speed Tracker">
+<meta property="og:title" content="WiFi Speed Test — ওয়াইফাই স্পিড টেস্ট | WiFi Speed Tracker">
+<meta property="og:description" content="Check your real WiFi download speed, upload speed, ping and jitter in seconds. আপনার আসল ওয়াইফাই স্পিড মাপুন ফ্রিতে।">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="bn_BD">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="WiFi Speed Test — ওয়াইফাই স্পিড টেস্ট">
+<meta name="twitter:description" content="Check your real WiFi download speed, upload speed, ping and jitter in seconds.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"WiFi Speed Tracker","alternateName":"ওয়াইফাই স্পিড টেস্ট","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":["en","bn"],"description":"WiFi Speed Test: check your real internet download speed, upload speed, ping and jitter in seconds.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<!-- no web fonts: system stack = instant first paint, zero font requests -->
+<link rel="dns-prefetch" href="https://speed.cloudflare.com">
+<link rel="dns-prefetch" href="https://ipapi.co">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  button{touch-action:manipulation}
+  #needle{will-change:transform}
+  :root{
+    --bg:#050b18; --panel:#0b1628; --panel2:#0e1d36; --line:rgba(110,180,255,.14);
+    --ink:#f2f8ff; --mut:#7d93b5; --cyan:#22d3ee; --blue:#2f7bff; --green:#2ee6a8;
+    --violet:#a78bfa; --amber:#ffb020; --pink:#fb7185;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Hind Siliguri",sans-serif; color:var(--ink);
+    background:
+      radial-gradient(700px 420px at 50% -8%, rgba(47,123,255,.34), transparent 65%),
+      radial-gradient(520px 380px at 92% 34%, rgba(34,211,238,.14), transparent 65%),
+      radial-gradient(520px 420px at 4% 78%, rgba(167,139,250,.13), transparent 65%),
+      var(--bg);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 34px}
+  /* ---------- top strip ---------- */
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .chip{
+    display:flex;align-items:center;gap:8px;background:rgba(14,29,54,.82);white-space:nowrap;
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 10px;
+    font-weight:700;font-size:14px;box-shadow:0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .chip svg{width:20px;height:20px;flex:none}
+  .chip small{color:var(--mut);font-weight:600}
+  .demo{margin-left:auto;color:#ffd98a;border-color:rgba(255,176,32,.35);padding:8px 14px;font-size:12px;letter-spacing:.14em}
+  .livechip{margin-left:auto;color:#7dffd4;border-color:rgba(46,230,168,.4);padding:8px 14px;font-size:12px;letter-spacing:.14em}
+  .livechip .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(46,230,168,.9);animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  .retry{
+    display:flex;align-items:center;gap:8px;margin:14px auto 2px;cursor:pointer;
+    background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.45);color:#ffd98a;
+    font-family:inherit;font-weight:800;font-size:14px;letter-spacing:.08em;
+    padding:11px 20px;border-radius:999px;min-height:44px;
+  }
+  .retry[hidden]{display:none}
+  .retry svg{width:17px;height:17px}
+  .bars{display:flex;align-items:flex-end;gap:2.5px;height:16px}
+  .bars i{width:4px;border-radius:2px;background:#22385c}
+  .bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:8px}
+  .bars i:nth-child(3){height:12px}.bars i:nth-child(4){height:16px}
+  .bars.on i{background:var(--green);box-shadow:0 0 8px rgba(46,230,168,.7)}
+  /* auto-detected location, right at the top */
+  .locbar{
+    display:flex;align-items:center;gap:10px;margin-top:12px;
+    background:linear-gradient(160deg,rgba(46,230,168,.13),rgba(34,211,238,.07));
+    border:1px solid rgba(46,230,168,.32);border-radius:20px;padding:12px 16px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .locbar svg{width:24px;height:24px;flex:none}
+  .locbar .loc-text{font-size:17px;font-weight:800;line-height:1.35}
+  .locbar .loc-sub{color:var(--mut);font-size:13px;font-weight:600;line-height:1.35}
+  .locbar .loc-ip{color:var(--mut);font-size:12.5px;font-weight:600;line-height:1.4;
+    font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  @media(max-width:520px){
+    .locbar .loc-text{font-size:16px}
+  }
+  /* ---------- layout ---------- */
+  .grid{display:grid;gap:16px;margin-top:16px}
+  @media(min-width:880px){.grid{grid-template-columns:1.15fr .85fr;align-items:start}}
+  .card{
+    background:linear-gradient(165deg,rgba(20,38,68,.92),rgba(9,19,38,.94));
+    border:1px solid var(--line);border-radius:30px;padding:20px;
+    box-shadow:0 24px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  /* ---------- gauge ---------- */
+  .gauge-box{position:relative;max-width:460px;margin:0 auto}
+  .gauge-box svg{width:100%;height:auto;display:block;overflow:visible}
+  .readout{
+    position:absolute;left:0;right:0;top:59.5%;text-align:center;pointer-events:none;
+  }
+  .readout .num{font-size:clamp(56px,15vw,84px);font-weight:900;line-height:.95;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;text-shadow:0 6px 30px rgba(34,211,238,.35)}
+  .readout .unit{color:var(--mut);font-weight:700;font-size:15px;letter-spacing:.18em;margin-top:2px}
+  .phase{
+    display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 14px;border-radius:999px;
+    background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);
+    font-weight:800;font-size:13px;letter-spacing:.12em;color:var(--cyan);
+    transition:all .3s;
+  }
+  .phase svg{width:16px;height:16px}
+  .phase.up{color:var(--violet);background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.35)}
+  .phase.ping{color:var(--amber);background:rgba(255,176,32,.1);border-color:rgba(255,176,32,.35)}
+  .phase.done{color:var(--green);background:rgba(46,230,168,.1);border-color:rgba(46,230,168,.35)}
+  /* phase steps */
+  .steps{display:flex;justify-content:center;gap:10px;margin:6px 0 2px}
+  .step{
+    width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:#41597e;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);transition:all .35s;
+  }
+  .step svg{width:25px;height:25px}
+  .step.live{color:#fff;transform:translateY(-3px) scale(1.06)}
+  .step.live[data-p="ping"]{background:linear-gradient(145deg,#ffb020,#f97316);box-shadow:0 12px 26px rgba(249,115,22,.45)}
+  .step.live[data-p="down"]{background:linear-gradient(145deg,#22d3ee,#2f7bff);box-shadow:0 12px 26px rgba(47,123,255,.5)}
+  .step.live[data-p="up"]{background:linear-gradient(145deg,#a78bfa,#7c3aed);box-shadow:0 12px 26px rgba(124,58,237,.5)}
+  .step.ok{color:var(--green);border-color:rgba(46,230,168,.4)}
+  /* start button */
+  .start{
+    display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:460px;
+    margin:18px auto 2px;border:0;cursor:pointer;color:#fff;font-family:inherit;
+    font-size:21px;font-weight:900;letter-spacing:.06em;padding:19px;border-radius:999px;min-height:64px;
+    background:linear-gradient(135deg,#22d3ee,#2f7bff 55%,#7c3aed);
+    box-shadow:0 18px 38px rgba(47,123,255,.45), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.25);
+    transition:transform .15s, box-shadow .15s;
+  }
+  .start:active{transform:scale(.97)}
+  .start svg{width:26px;height:26px}
+  .start.stop{background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:0 18px 38px rgba(225,29,72,.4), inset 0 2px 0 rgba(255,255,255,.35)}
+  /* ---------- metric tiles ---------- */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{
+    border-radius:24px;padding:16px 16px 14px;border:1px solid var(--line);
+    background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .tile .ic{
+    width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#fff;margin-bottom:10px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.35), 0 10px 20px rgba(0,0,0,.35);
+  }
+  .tile .ic svg{width:23px;height:23px}
+  .tile.down .ic{background:linear-gradient(145deg,#22d3ee,#2f7bff)}
+  .tile.up .ic{background:linear-gradient(145deg,#a78bfa,#7c3aed)}
+  .tile.ping .ic{background:linear-gradient(145deg,#ffb020,#f97316)}
+  .tile.jitter .ic{background:linear-gradient(145deg,#fb7185,#e11d48)}
+  .tile .v{font-size:34px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .tile .v small{font-size:14px;color:var(--mut);font-weight:700;margin-left:3px}
+  .tile .k{color:var(--mut);font-weight:700;font-size:12px;letter-spacing:.16em;margin-top:5px;text-transform:uppercase}
+  .tile.flash{animation:flash .6s}
+  @keyframes flash{0%{border-color:rgba(46,230,168,.8)}100%{border-color:var(--line)}}
+  /* ---------- verdict ---------- */
+  .verdict{margin-top:16px}
+  .stars{display:flex;align-items:center;gap:12px}
+  .stars .word{font-size:26px;font-weight:900}
+  .stars .row{display:flex;gap:3px}
+  .stars svg{width:24px;height:24px;color:#2a4066;transition:color .3s}
+  .stars svg.on{color:var(--amber);filter:drop-shadow(0 0 7px rgba(255,176,32,.65))}
+  .uses{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .use{
+    text-align:center;padding:14px 4px 11px;border-radius:20px;border:1px solid var(--line);
+    background:rgba(255,255,255,.025);color:#41597e;transition:all .4s;
+  }
+  .use svg{width:30px;height:30px}
+  .use .dots{display:flex;justify-content:center;gap:4px;margin-top:9px}
+  .use .dots i{width:16px;height:5px;border-radius:3px;background:#22385c;transition:background .3s}
+  .use.good{color:#fff}
+  .use.good .dots i.fill{background:var(--green);box-shadow:0 0 7px rgba(46,230,168,.6)}
+  .use.mid{color:#dbeafe}
+  .use.mid .dots i.fill{background:var(--amber)}
+  .use.bad{color:#fda4af}
+  .use.bad .dots i.fill{background:var(--pink)}
+  /* ---------- history ---------- */
+  .hist-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .hist-head h2{font-size:19px;margin:0;font-weight:900;letter-spacing:.02em}
+  .legend{margin-left:auto;display:flex;gap:12px;font-weight:800;font-size:13px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:18px;height:5px;border-radius:3px;display:block}
+  #chart{width:100%;height:auto;display:block}
+  .rows{margin-top:8px}
+  .rowline{
+    display:flex;align-items:center;gap:14px;padding:11px 4px;border-top:1px solid rgba(110,180,255,.09);
+    font-variant-numeric:tabular-nums;font-weight:700;
+  }
+  .rowline .when{color:var(--mut);font-size:13px;font-weight:600;width:74px;flex:none}
+  .rowline .m{display:flex;align-items:center;gap:5px;font-size:16px}
+  .rowline .m svg{width:16px;height:16px}
+  .rowline .m.d{color:var(--cyan)} .rowline .m.u{color:var(--violet)} .rowline .m.p{color:var(--amber);margin-left:auto}
+  .rowline.new{animation:slidein .5s}
+  @keyframes slidein{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  /* ---------- demo ad slots (AdSense-ready placeholders) ---------- */
+  .ad-slot{margin-top:16px;text-align:center}
+  .ad-slot .ad-label{
+    display:block;color:#5b7194;font-size:10.5px;font-weight:700;
+    letter-spacing:.22em;text-transform:uppercase;margin-bottom:6px;
+  }
+  .ad-box{
+    max-width:728px;min-height:90px;margin:0 auto;border-radius:18px;
+    border:1.5px dashed rgba(125,170,230,.32);
+    background:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 14px,transparent 14px 28px),rgba(11,22,40,.55);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:14px 16px;color:#8fa8c8;
+  }
+  .ad-box svg{width:24px;height:24px;opacity:.75}
+  .ad-box .ad-title{font-size:16px;font-weight:900;letter-spacing:.14em;color:#a9c2e2}
+  @media(max-width:520px){.ad-box{min-height:100px}}
+  @media(max-width:420px){
+    .chip{font-size:13px;padding:7px 11px 7px 9px}
+    .chip .hide-s{display:none}
+    .tile .v{font-size:29px}
+    .card{padding:16px;border-radius:26px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+
+  <!-- connection strip : icons first -->
+  <div class="top">
+    <div class="chip" aria-label="Wi-Fi connected">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 9a15 15 0 0 1 19 0M5.5 12.5a10.5 10.5 0 0 1 13 0M8.6 16a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.4" r="1.6" fill="#22d3ee" stroke="none"/></svg>
+      Wi-Fi <small class="hide-s" id="connType"></small>
+      <span class="bars on" id="sigBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </div>
+    <div class="chip" id="serverChip" aria-label="Server: auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>
+      <span id="serverLabel">Auto</span>
+    </div>
+    <div class="chip livechip" id="modeChip"><span class="dot" aria-hidden="true"></span><span id="modeText">LIVE</span></div>
+  </div>
+
+  <!-- auto-detected location -->
+  <div class="locbar" aria-label="Your location">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#2ee6a8" stroke-width="2.2" stroke-linecap="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>
+    <div>
+      <div class="loc-text" id="locText">Detecting location…</div>
+      <div class="loc-sub" id="locSub"></div>
+      <div class="loc-ip" id="locIp">IP: …</div>
+    </div>
+  </div>
+
+  <!-- ===== DEMO AD SLOT 1: top banner (under header) =====
+       Real AdSense code goes inside #ad-top-banner, replacing the
+       .ad-box placeholder below. -->
+  <div class="ad-slot" id="ad-top-banner" data-ad-slot="top-banner" aria-label="Advertisement">
+    <span class="ad-label">Advertisement · DEMO AD</span>
+    <div class="ad-box" data-ad-placeholder>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-5v12L3 13v-2z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3.5"/><path d="M20 9a4 4 0 0 1 0 6"/></svg>
+      <span class="ad-title">DEMO AD</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- ===== gauge card ===== -->
+    <section class="card" aria-label="Speed test">
+      <div class="steps" aria-hidden="true">
+        <div class="step" data-p="ping"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></div>
+        <div class="step" data-p="down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0 5.5-5.5M12 16 6.5 10.5M4 21h16"/></svg></div>
+        <div class="step" data-p="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m0 0L6.5 8.5M12 3l5.5 5.5M4 21h16"/></svg></div>
+      </div>
+
+      <div class="gauge-box">
+        <svg viewBox="0 0 360 330" role="img" aria-label="Speedometer gauge">
+          <defs>
+            <linearGradient id="arcGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#2ee6a8"/><stop offset=".45" stop-color="#22d3ee"/>
+              <stop offset=".75" stop-color="#2f7bff"/><stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient>
+            <radialGradient id="faceGrad" cx=".5" cy=".38" r=".75">
+              <stop offset="0" stop-color="#16294a"/><stop offset=".7" stop-color="#0c1a32"/><stop offset="1" stop-color="#081426"/>
+            </radialGradient>
+            <linearGradient id="needleGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#2f7bff"/><stop offset="1" stop-color="#7dd3fc"/>
+            </linearGradient>
+            <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000" flood-opacity=".55"/>
+            </filter>
+            <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#22d3ee" flood-opacity=".8"/>
+            </filter>
+          </defs>
+
+          <!-- 3D body -->
+          <circle cx="180" cy="186" r="158" fill="#050d1d"/>
+          <circle cx="180" cy="180" r="158" fill="url(#faceGrad)" stroke="rgba(125,211,252,.28)" stroke-width="1.5" filter="url(#soft)"/>
+          <circle cx="180" cy="180" r="146" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="10"/>
+          <ellipse cx="180" cy="86" rx="118" ry="52" fill="rgba(255,255,255,.055)"/>
+
+          <!-- track + progress arc -->
+          <path id="track" fill="none" stroke="#1b3054" stroke-width="17" stroke-linecap="round"/>
+          <path id="arc" fill="none" stroke="url(#arcGrad)" stroke-width="17" stroke-linecap="round"/>
+
+          <g id="ticks"></g>
+
+          <!-- needle -->
+          <g id="needle">
+            <polygon points="180,58 187,196 180,206 173,196" fill="url(#needleGrad)"/>
+          </g>
+          <circle cx="180" cy="180" r="21" fill="#0e1f3d" stroke="rgba(125,211,252,.45)" stroke-width="1.5" filter="url(#soft)"/>
+          <circle cx="180" cy="180" r="9" fill="url(#arcGrad)"/>
+          <circle cx="176" cy="176" r="3" fill="rgba(255,255,255,.75)"/>
+        </svg>
+
+        <div class="readout">
+          <div class="num" id="bigNum">0</div>
+          <div class="unit" id="bigUnit">Mbps</div>
+          <div><span class="phase" id="phasePill">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+            <span id="phaseText">READY</span>
+          </span></div>
+        </div>
+      </div>
+
+      <button class="start" id="startBtn" aria-label="Start speed test">
+        <svg viewBox="0 0 24 24" fill="currentColor" id="startIcon"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+        <span id="startText">START TEST</span>
+      </button>
+      <button class="retry" id="retryBtn" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>
+        RETRY LIVE
+      </button>
+    </section>
+
+    <!-- ===== right column ===== -->
+    <div>
+      <section class="tiles" aria-label="Results">
+        <div class="tile down" id="tileDown">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0 5.5-5.5M12 16 6.5 10.5M4 21h16"/></svg></div>
+          <div class="v"><span id="vDown">—</span><small>Mbps</small></div>
+          <div class="k">Download</div>
+        </div>
+        <div class="tile up" id="tileUp">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m0 0L6.5 8.5M12 3l5.5 5.5M4 21h16"/></svg></div>
+          <div class="v"><span id="vUp">—</span><small>Mbps</small></div>
+          <div class="k">Upload</div>
+        </div>
+        <div class="tile ping" id="tilePing">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></div>
+          <div class="v"><span id="vPing">—</span><small>ms</small></div>
+          <div class="k">Ping</div>
+        </div>
+        <div class="tile jitter" id="tileJitter">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 5v14M9 9v6M14 4v16M19 8v8"/></svg></div>
+          <div class="v"><span id="vJitter">—</span><small>ms</small></div>
+          <div class="k">Jitter</div>
+        </div>
+      </section>
+
+      <section class="card verdict" aria-label="Quality">
+        <div class="stars">
+          <span class="word" id="verdictWord">—</span>
+          <span class="row" id="starRow" aria-hidden="true"></span>
+        </div>
+        <div class="uses">
+          <div class="use" id="useGame" aria-label="Gaming">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.6 0-3-.8-3.9-2H10.9C10 17.2 8.6 18 7 18c-2.8 0-5-2.2-5-5a5 5 0 0 1 5-5z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.2" cy="13.7" r=".6" fill="currentColor"/></svg>
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="use" id="useVideo" aria-label="Video streaming">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M10.2 9.3v5.4L15 12l-4.8-2.7z" fill="currentColor" stroke="none"/></svg>
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="use" id="useCall" aria-label="Video call">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></svg>
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="use" id="useMusic" aria-label="Music">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== DEMO AD SLOT 2: middle banner (results / history) =====
+       Real AdSense code goes inside #ad-middle-banner, replacing the
+       .ad-box placeholder below. -->
+  <div class="ad-slot" id="ad-middle-banner" data-ad-slot="middle-banner" aria-label="Advertisement">
+    <span class="ad-label">Advertisement · DEMO AD</span>
+    <div class="ad-box" data-ad-placeholder>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-5v12L3 13v-2z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3.5"/><path d="M20 9a4 4 0 0 1 0 6"/></svg>
+      <span class="ad-title">DEMO AD</span>
+    </div>
+  </div>
+
+  <!-- ===== history ===== -->
+  <section class="card" style="margin-top:16px" aria-label="Speed history">
+    <div class="hist-head">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+      <h2>History</h2>
+      <div class="legend">
+        <span style="color:var(--cyan)"><i style="background:var(--cyan)"></i>↓</span>
+        <span style="color:var(--violet)"><i style="background:var(--violet)"></i>↑</span>
+      </div>
+    </div>
+    <svg id="chart" viewBox="0 0 640 210" role="img" aria-label="Download and upload speed history chart"></svg>
+    <div class="rows" id="rows"></div>
+  </section>
+
+
+  <!-- ===== DEMO AD SLOT 3: bottom banner =====
+       Real AdSense code goes inside #ad-bottom-banner, replacing the
+       .ad-box placeholder below. -->
+  <div class="ad-slot" id="ad-bottom-banner" data-ad-slot="bottom-banner" aria-label="Advertisement">
+    <span class="ad-label">Advertisement · DEMO AD</span>
+    <div class="ad-box" data-ad-placeholder>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-5v12L3 13v-2z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3.5"/><path d="M20 9a4 4 0 0 1 0 6"/></svg>
+      <span class="ad-title">DEMO AD</span>
+    </div>
+  </div>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var CX=180, CY=180, R=128, MAXV=500;
+  function frac(v){ return Math.min(1, Math.log10(1+Math.max(0,v))/Math.log10(1+MAXV)); }
+  function pt(r, deg){ var a=deg*Math.PI/180; return [CX+r*Math.sin(a), CY-r*Math.cos(a)]; }
+  function arcPath(r, fromDeg, toDeg){
+    var s=pt(r,fromDeg), e=pt(r,toDeg);
+    var large = (toDeg-fromDeg)>180 ? 1 : 0;
+    return "M"+s[0].toFixed(1)+" "+s[1].toFixed(1)+" A"+r+" "+r+" 0 "+large+" 1 "+e[0].toFixed(1)+" "+e[1].toFixed(1);
+  }
+  var track=document.getElementById('track'), arc=document.getElementById('arc'),
+      needle=document.getElementById('needle'), ticks=document.getElementById('ticks');
+  track.setAttribute('d', arcPath(R,-120,120));
+  var ARC_LEN = 2*Math.PI*R*(240/360);
+  arc.setAttribute('d', arcPath(R,-120,120));
+  arc.setAttribute('stroke-dasharray', ARC_LEN);
+  arc.setAttribute('stroke-dashoffset', ARC_LEN);
+
+  // ticks + labels
+  var NS='http://www.w3.org/2000/svg';
+  [0,5,10,25,50,100,250,500].forEach(function(v){
+    var deg=-120+frac(v)*240;
+    var p1=pt(R-16,deg), p2=pt(R-24,deg), lp=pt(R-38,deg);
+    var line=document.createElementNS(NS,'line');
+    line.setAttribute('x1',p1[0]);line.setAttribute('y1',p1[1]);
+    line.setAttribute('x2',p2[0]);line.setAttribute('y2',p2[1]);
+    line.setAttribute('stroke','rgba(160,200,255,.5)');line.setAttribute('stroke-width','2.4');
+    line.setAttribute('stroke-linecap','round');
+    ticks.appendChild(line);
+    var t=document.createElementNS(NS,'text');
+    t.setAttribute('x',lp[0]);t.setAttribute('y',lp[1]+4);
+    t.setAttribute('text-anchor','middle');t.setAttribute('fill','#7d93b5');
+    t.setAttribute('font-size','12.5');t.setAttribute('font-weight','700');
+    t.setAttribute('font-family','system-ui,sans-serif');
+    t.textContent=v;
+    ticks.appendChild(t);
+  });
+
+  var bigNum=document.getElementById('bigNum'), bigUnit=document.getElementById('bigUnit'),
+      pill=document.getElementById('phasePill'), phaseText=document.getElementById('phaseText'),
+      btn=document.getElementById('startBtn'), btnText=document.getElementById('startText');
+
+  var shown=0; // currently displayed gauge value (smoothed)
+  function renderGauge(v){
+    var f=frac(v);
+    needle.setAttribute('transform','rotate('+(-120+f*240).toFixed(2)+' '+CX+' '+CY+')');
+    arc.setAttribute('stroke-dashoffset', (ARC_LEN*(1-f)).toFixed(1));
+  }
+  renderGauge(0);
+
+  // stars
+  var starRow=document.getElementById('starRow'), starEls=[];
+  for(var i=0;i<5;i++){
+    var s=document.createElementNS(NS,'svg');
+    s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('fill','currentColor');
+    var p=document.createElementNS(NS,'path');
+    p.setAttribute('d','M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3-1.1-6.4L.4 9.4l6.5-.9L12 2.6z');
+    s.appendChild(p); starRow.appendChild(s); starEls.push(s);
+  }
+
+  // run after the first paint so gauge + START appear before any network work
+  function afterPaint(fn){
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      if(window.requestIdleCallback) requestIdleCallback(fn,{timeout:900});
+      else setTimeout(fn,0);
+    }); });
+  }
+
+  // ---------- history (this session's real results, in-memory only) ----------
+  var history=[];
+  var chart=document.getElementById('chart'), rowsEl=document.getElementById('rows');
+  var arrowD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14m0 0 6-6M12 17l-6-6"/></svg>';
+  var arrowU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V7m0 0 6 6M12 7l-6 6"/></svg>';
+  var pulse='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>';
+
+  function drawChart(){
+    var W=640,H=210,padL=28,padR=28,padT=18,padB=30;
+    var max=10;
+    history.forEach(function(h){ max=Math.max(max,h.down,h.up); });
+    max=Math.ceil(max*1.18/10)*10;
+    function X(i){ return padL+(W-padL-padR)*(history.length===1?0.5:i/(history.length-1)); }
+    function Y(v){ return padT+(H-padT-padB)*(1-v/max); }
+    var out='';
+    // gridlines
+    [0.25,0.5,0.75,1].forEach(function(g){
+      var y=Y(max*g);
+      out+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="rgba(110,180,255,.09)" stroke-width="1"/>';
+    });
+    function series(key,color,fill){
+      var pts=history.map(function(h,i){ return X(i).toFixed(1)+','+Y(h[key]).toFixed(1); }).join(' ');
+      var s='';
+      if(fill){
+        s+='<polygon points="'+X(0)+','+Y(0)+' '+pts+' '+X(history.length-1)+','+Y(0)+'" fill="'+color+'" opacity="0.13"/>';
+      }
+      s+='<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>';
+      history.forEach(function(h,i){
+        var last=i===history.length-1;
+        s+='<circle cx="'+X(i)+'" cy="'+Y(h[key])+'" r="'+(last?6:4)+'" fill="#0b1628" stroke="'+color+'" stroke-width="3"/>';
+      });
+      return s;
+    }
+    if(history.length===0){
+      out+='<text x="'+(W/2)+'" y="'+(H/2+5)+'" text-anchor="middle" fill="#41597e" font-size="15" font-weight="700" font-family="system-ui,sans-serif">No tests yet</text>';
+    }else{
+      out+=series('down','#22d3ee',true);
+      out+=series('up','#a78bfa',false);
+      history.forEach(function(h,i){
+        out+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" fill="#7d93b5" font-size="13" font-weight="600" font-family="system-ui,sans-serif">'+h.when+'</text>';
+      });
+      var lastH=history[history.length-1];
+      out+='<text x="'+X(history.length-1)+'" y="'+(Y(lastH.down)-14)+'" text-anchor="middle" fill="#22d3ee" font-size="16" font-weight="800" font-family="system-ui,sans-serif">'+Math.round(lastH.down)+'</text>';
+    }
+    chart.innerHTML=out;
+
+    rowsEl.innerHTML='';
+    history.slice(-5).reverse().forEach(function(h,idx){
+      var d=document.createElement('div');
+      d.className='rowline'+(idx===0&&h.fresh?' new':'');
+      d.innerHTML='<span class="when">'+h.when+'</span>'+
+        '<span class="m d">'+arrowD+Math.round(h.down)+'</span>'+
+        '<span class="m u">'+arrowU+Math.round(h.up)+'</span>'+
+        '<span class="m p">'+pulse+Math.round(h.ping)+' ms</span>';
+      rowsEl.appendChild(d);
+    });
+  }
+  afterPaint(drawChart); // lazy: never blocks first paint
+
+  // ---------- verdict ----------
+  function setUse(id, level){ // level 0..3
+    var el=document.getElementById(id);
+    el.className='use '+(level>=3?'good':level===2?'mid':'bad');
+    var dots=el.querySelectorAll('.dots i');
+    dots.forEach(function(d,i){ d.className=i<level?'fill':''; });
+  }
+  function verdict(down,up,ping,jitter){
+    var score=0;
+    if(down>=50)score+=2; else if(down>=25)score+=1.4; else if(down>=10)score+=0.8; else if(down>=4)score+=0.4;
+    if(ping<=20)score+=1.6; else if(ping<=40)score+=1.1; else if(ping<=80)score+=0.5;
+    if(up>=20)score+=0.8; else if(up>=8)score+=0.45;
+    if(jitter<=3)score+=0.6; else if(jitter<=8)score+=0.3;
+    var stars=Math.max(1,Math.min(5,Math.round(score)));
+    var words=['','Slow','Okay','Good','Great','Excellent'];
+    document.getElementById('verdictWord').textContent=words[stars];
+    starEls.forEach(function(s,i){ s.setAttribute('class', i<stars?'on':''); });
+    setUse('useGame', ping<=25&&jitter<=5?3:ping<=55?2:1);
+    setUse('useVideo', down>=25?3:down>=8?2:1);
+    setUse('useCall', down>=10&&up>=5?3:down>=4?2:1);
+    setUse('useMusic', down>=3?3:down>=1?2:1);
+  }
+
+  // ---------- real measurement: closest reachable server wins ----------
+  // Candidates are pinged in parallel and the lowest-latency one that can
+  // actually carry a throughput test is used for ping + download + upload:
+  //   1. fast.com's public speed-test API (Netflix OCA servers, often Dhaka)
+  //   2. Cloudflare's anycast speed endpoint (nearest edge, city shown)
+  //   3. LibreSpeed public backends (Tokyo / Amsterdam) as fallbacks
+  // Google generate_204 is pinged as a reference only: it cannot carry a
+  // throughput test, so it is never selected. If nothing is reachable the
+  // clearly-labelled DEMO fallback runs instead.
+  var running=false, rafId=null, demoRaf=null;
+  var testAbort=null, userStop=false;
+  var liveTarget=0, liveUnit='Mbps', gaugeScale=1;
+  var modeChip=document.getElementById('modeChip'),
+      modeText=document.getElementById('modeText'),
+      retryBtn=document.getElementById('retryBtn'),
+      serverChip=document.getElementById('serverChip'),
+      serverLabel=document.getElementById('serverLabel');
+  var steps={};
+  document.querySelectorAll('.step').forEach(function(el){ steps[el.getAttribute('data-p')]=el; });
+
+  // connection hint (real, when the browser exposes it)
+  (function(){
+    var c=navigator.connection;
+    if(c && c.effectiveType){
+      document.getElementById('connType').textContent=c.effectiveType.toUpperCase();
+    }
+    document.getElementById('sigBars').classList.toggle('on', navigator.onLine);
+  })();
+
+  function setPhase(name,label,unit){
+    pill.className='phase '+(name==='down'?'':name);
+    phaseText.textContent=label;
+    bigUnit.textContent=unit;
+    Object.keys(steps).forEach(function(k){
+      steps[k].classList.toggle('live', k===name);
+    });
+  }
+  function markOk(name){ steps[name].classList.remove('live'); steps[name].classList.add('ok'); }
+  function flash(id){ var el=document.getElementById(id); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  function fmt(v){ return v>=100?String(Math.round(v)):v.toFixed(1).replace(/\.0$/,''); }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+  function setMode(live){
+    modeChip.className='chip '+(live?'livechip':'demo');
+    modeChip.innerHTML=live
+      ? '<span class="dot" aria-hidden="true"></span><span>LIVE</span>'
+      : '<span>DEMO</span>';
+    retryBtn.hidden=live;
+  }
+
+  // server city, small label only — always the English city name,
+  // never the raw colo code (CGP shows as Chattogram, DAC as Dhaka)
+  var COLO_CITY={
+    DAC:'Dhaka',CGP:'Chattogram',SIN:'Singapore',CCU:'Kolkata',BOM:'Mumbai',
+    MAA:'Chennai',DEL:'Delhi',HYD:'Hyderabad',BLR:'Bengaluru',BKK:'Bangkok',
+    KUL:'Kuala Lumpur',CGK:'Jakarta',HKG:'Hong Kong',NRT:'Tokyo',KIX:'Osaka',
+    ICN:'Seoul',KHI:'Karachi',KTM:'Kathmandu',CMB:'Colombo',RGN:'Yangon',
+    HAN:'Hanoi',SGN:'Ho Chi Minh',MNL:'Manila',TPE:'Taipei',SYD:'Sydney',
+    DXB:'Dubai',DOH:'Doha',AMS:'Amsterdam',FRA:'Frankfurt',LHR:'London',
+    CDG:'Paris',PNQ:'Pune',AMD:'Ahmedabad',COK:'Kochi',TRV:'Thiruvananthapuram',
+    NAG:'Nagpur',PAT:'Patna',GAU:'Guwahati',BBI:'Bhubaneswar',IXC:'Chandigarh',
+    JAI:'Jaipur',LKO:'Lucknow',IDR:'Indore',MLE:'Male',PBH:'Thimphu',
+    ISB:'Islamabad',LHE:'Lahore',PNH:'Phnom Penh',VTE:'Vientiane',
+    DPS:'Denpasar',SUB:'Surabaya',MEL:'Melbourne',PER:'Perth',BNE:'Brisbane',
+    AKL:'Auckland',PEK:'Beijing',PVG:'Shanghai',CAN:'Guangzhou',SZX:'Shenzhen',
+    KHH:'Kaohsiung',NGO:'Nagoya',FUK:'Fukuoka',PUS:'Busan',ULN:'Ulaanbaatar',
+    AUH:'Abu Dhabi',SHJ:'Sharjah',MCT:'Muscat',KWI:'Kuwait City',BAH:'Manama',
+    RUH:'Riyadh',JED:'Jeddah',TLV:'Tel Aviv',IST:'Istanbul',ATH:'Athens',
+    MAD:'Madrid',BCN:'Barcelona',MXP:'Milan',FCO:'Rome',ZRH:'Zurich',
+    VIE:'Vienna',PRG:'Prague',WAW:'Warsaw',ARN:'Stockholm',CPH:'Copenhagen',
+    HEL:'Helsinki',OSL:'Oslo',DUB:'Dublin',BRU:'Brussels',BER:'Berlin',
+    MUC:'Munich',HAM:'Hamburg',YYZ:'Toronto',YVR:'Vancouver',YUL:'Montreal',
+    IAD:'Ashburn',ORD:'Chicago',DFW:'Dallas',LAX:'Los Angeles',SFO:'San Francisco',
+    SEA:'Seattle',ATL:'Atlanta',MIA:'Miami',EWR:'Newark',JFK:'New York',
+    GRU:'Sao Paulo',GIG:'Rio de Janeiro',SCL:'Santiago',EZE:'Buenos Aires',
+    BOG:'Bogota',MEX:'Mexico City',JNB:'Johannesburg',CPT:'Cape Town',
+    LOS:'Lagos',NBO:'Nairobi',CAI:'Cairo',ADD:'Addis Ababa',ACC:'Accra'
+  };
+  // canonical English names when a provider uses an older spelling
+  var CITY_EN={
+    'Chittagong':'Chattogram','Dacca':'Dhaka','Calcutta':'Kolkata',
+    'Bombay':'Mumbai','Madras':'Chennai','Bangalore':'Bengaluru',
+    'New Delhi':'Delhi','Saigon':'Ho Chi Minh','Rangoon':'Yangon'
+  };
+  function setServerLabel(city){
+    var name=city?(CITY_EN[city]||city):null;
+    serverLabel.textContent=name||'Auto';
+    serverChip.setAttribute('aria-label','Server: '+(name||'auto'));
+  }
+
+  // ---------- auto location + IP (IP lookup, in English) ----------
+  var netInfo={ip:null,isp:null,city:null,region:null,country:null};
+  // English place names: canonicalise older spellings from lookup providers
+  var PLACE_EN={
+    'chittagong':'Chattogram','dacca':'Dhaka','calcutta':'Kolkata',
+    'bombay':'Mumbai','madras':'Chennai','bangalore':'Bengaluru',
+    'barisal':'Barishal','comilla':'Cumilla','bogra':'Bogura',
+    'jessore':'Jashore','saigon':'Ho Chi Minh','rangoon':'Yangon'
+  };
+  var BD_DIVISIONS=['mymensingh','dhaka','chattogram','chittagong','khulna',
+    'rajshahi','barishal','barisal','sylhet','rangpur'];
+  function enPlace(name){
+    if(!name) return null;
+    var raw=String(name).trim();
+    return PLACE_EN[raw.toLowerCase()]||raw;
+  }
+  function enRegion(name,country){
+    if(!name) return null;
+    var raw=String(name).trim();
+    var base=raw.replace(/\s+division$/i,'');
+    var en=enPlace(base);
+    if(/division$/i.test(raw) ||
+       (country && country.toLowerCase()==='bangladesh' && BD_DIVISIONS.indexOf(base.toLowerCase())>=0)){
+      return en+' Division';
+    }
+    return en;
+  }
+  function placeText(){
+    var parts=[];
+    var city=enPlace(netInfo.city);
+    var region=enRegion(netInfo.region,netInfo.country);
+    var country=enPlace(netInfo.country);
+    if(city) parts.push(city);
+    if(region && region!==city) parts.push(region);
+    if(country && country!==city && country!==region) parts.push(country);
+    return parts.length?parts.join(', '):null;
+  }
+  function renderNetInfo(){
+    var place=placeText();
+    var locText=document.getElementById('locText');
+    var locSub=document.getElementById('locSub');
+    if(place){
+      locText.textContent=place;
+      locSub.textContent=netInfo.isp?('Network: '+netInfo.isp):'';
+    }else if(netInfo.done){
+      locText.textContent='Location not detected';
+      locSub.textContent='';
+    }
+    document.getElementById('locIp').textContent=
+      'IP: '+(netInfo.ip||(netInfo.done?'—':'…'));
+  }
+  function cleanIsp(org){
+    if(!org) return null;
+    var name=String(org).replace(/^AS\d+\s+/i,'').trim();
+    return name||null;
+  }
+  async function ipLookup(url,parse){
+    var ctl=new AbortController();
+    var timer=setTimeout(function(){ ctl.abort(); },6000);
+    try{
+      var res=await fetch(url,{cache:'no-store',signal:ctl.signal});
+      if(!res.ok) throw new Error('lookup '+res.status);
+      var data=await res.json();
+      var info=parse(data);
+      if(!info || (!info.city && !info.isp && !info.ip)) throw new Error('empty lookup');
+      return info;
+    }finally{ clearTimeout(timer); }
+  }
+  async function detectNetwork(){
+    var providers=[
+      ['https://ipapi.co/json/',function(d){
+        if(d.error) return null;
+        return {ip:d.ip,isp:cleanIsp(d.org),city:d.city,region:d.region,country:d.country_name};
+      }],
+      ['https://ipwho.is/',function(d){
+        if(d.success===false) return null;
+        var c=d.connection||{};
+        return {ip:d.ip,isp:cleanIsp(c.isp||c.org),city:d.city,region:d.region,country:d.country};
+      }],
+      ['https://freeipapi.com/api/json',function(d){
+        return {ip:d.ipAddress,isp:cleanIsp(d.asnOrganization||d.isp),
+                city:d.cityName,region:d.regionName,country:d.countryName};
+      }]
+    ];
+    for(var i=0;i<providers.length;i++){
+      try{
+        var info=await ipLookup(providers[i][0],providers[i][1]);
+        netInfo.ip=info.ip||null; netInfo.isp=info.isp||null;
+        netInfo.city=info.city||null; netInfo.region=info.region||null;
+        netInfo.country=info.country||null; netInfo.done=true;
+        renderNetInfo();
+        return;
+      }catch(e){ /* try the next provider */ }
+    }
+    // last resort: Cloudflare trace gives IP + country only
+    try{
+      var ctl=new AbortController();
+      var timer=setTimeout(function(){ ctl.abort(); },6000);
+      var res=await fetch('https://speed.cloudflare.com/cdn-cgi/trace',
+        {cache:'no-store',signal:ctl.signal});
+      clearTimeout(timer);
+      if(res.ok){
+        var text=await res.text();
+        var ip=text.match(/^ip=(.+)$/m), loc=text.match(/^loc=(.+)$/m);
+        if(ip) netInfo.ip=ip[1].trim();
+        if(loc && loc[1].trim()==='BD') netInfo.country='Bangladesh';
+      }
+    }catch(e){}
+    netInfo.done=true;
+    renderNetInfo();
+  }
+  renderNetInfo();
+  afterPaint(detectNetwork); // location lookup starts after first paint
+
+  // smooth needle toward the latest measured value
+  function startGaugeLoop(){
+    if(rafId) cancelAnimationFrame(rafId);
+    var lastT=performance.now(), lastText='', lastShown=null;
+    function frame(now){
+      var dt=Math.min(50, now-lastT); lastT=now;
+      // frame-rate independent easing (~90ms time constant)
+      shown += (liveTarget-shown)*(1-Math.exp(-dt/90));
+      if(Math.abs(liveTarget-shown)<0.02) shown=liveTarget;
+      if(shown!==lastShown){ renderGauge(shown*gaugeScale); lastShown=shown; }
+      var txt = liveUnit==='ms' ? String(Math.round(shown)) : fmt(shown);
+      if(txt!==lastText){ bigNum.textContent=txt; lastText=txt; }
+      rafId=requestAnimationFrame(frame);
+    }
+    rafId=requestAnimationFrame(frame);
+  }
+  function stopGaugeLoop(){ if(rafId){ cancelAnimationFrame(rafId); rafId=null; } }
+
+  function resetTiles(){
+    ['vDown','vUp','vPing','vJitter'].forEach(function(id){ document.getElementById(id).textContent='—'; });
+    Object.keys(steps).forEach(function(k){ steps[k].classList.remove('ok','live'); });
+  }
+
+  // phase-local abort: forwards the user's stop, plus a watchdog timeout
+  function phaseSignal(mainSignal, timeoutMs){
+    var local=new AbortController();
+    if(mainSignal.aborted) local.abort();
+    else mainSignal.addEventListener('abort', function(){ local.abort(); }, {once:true});
+    var timer=setTimeout(function(){ local.abort(); }, timeoutMs);
+    return { signal:local.signal, done:function(){ clearTimeout(timer); } };
+  }
+
+  // one timed round trip; returns {ms, headers}
+  async function pingOnce(url, signal, opts){
+    opts=opts||{};
+    var t0=performance.now();
+    var res=await fetch(url, {
+      cache:'no-store', signal:signal,
+      mode:opts.noCors?'no-cors':'cors',
+      headers:opts.range?{'Range':'bytes=0-0'}:undefined
+    });
+    if(!opts.noCors && !res.ok) throw new Error('bad response '+res.status);
+    await res.arrayBuffer();
+    return { ms:performance.now()-t0, headers:res.headers };
+  }
+
+  // warm-up hit (TLS + connection), then measured samples; returns the min
+  async function candidatePing(server, signal, samples){
+    if(server.kind==='cf'){
+      // warm-up via the trace endpoint on the same host: it also tells us
+      // which Cloudflare edge city answered, so the label can show it
+      var tr=await fetch('https://speed.cloudflare.com/cdn-cgi/trace',
+        {cache:'no-store', signal:signal});
+      if(!tr.ok) throw new Error('trace '+tr.status);
+      var text=await tr.text();
+      var m=text.match(/^colo=([A-Z]+)$/m);
+      if(m) server.city=COLO_CITY[m[1]]||m[1];
+    }else{
+      await pingOnce(server.pingUrl(true), signal, server.pingOpts);
+    }
+    var best=Infinity;
+    for(var i=0;i<samples;i++){
+      var r=await pingOnce(server.pingUrl(false), signal, server.pingOpts);
+      if(r.ms<best) best=r.ms;
+    }
+    return best;
+  }
+
+  function cfServer(){
+    return {
+      kind:'cf', city:null,
+      pingUrl:function(warm){ return 'https://speed.cloudflare.com/__down?bytes='+(warm?1000:0)+'&r='+Math.random(); },
+      downUrl:function(){ return 'https://speed.cloudflare.com/__down?bytes=25000000&r='+Math.random(); },
+      upUrl:'https://speed.cloudflare.com/__up'
+    };
+  }
+  function libreServer(city, base){
+    return {
+      kind:'libre', city:city,
+      pingUrl:function(){ return base+'empty.php?r='+Math.random(); },
+      downUrl:function(){ return base+'garbage.php?ckSize=100&r='+Math.random(); },
+      upUrl:base+'empty.php'
+    };
+  }
+  function fastServer(target){
+    return {
+      kind:'fast', city:(target.location&&target.location.city)||null,
+      pingOpts:{range:true},
+      pingUrl:function(){ return target.url; },
+      downUrl:function(){ return target.url; },
+      upUrl:target.url
+    };
+  }
+
+  // fast.com's public web API: nearest Netflix OCA servers (Dhaka for BD).
+  // Browsers may be CORS-blocked from reading the list; then this simply
+  // returns null and the next-closest reachable server is used.
+  async function fastCandidate(signal){
+    var ph=phaseSignal(signal, 3500);
+    try{
+      var res=await fetch('https://api.fast.com/netflix/speedtest/v2?https=true'+
+        '&token=YXNkZmFzZGxmbnNkYWZoYXNkZmhrYWxm&urlCount=5',
+        {cache:'no-store', signal:ph.signal});
+      if(!res.ok) throw new Error('fast api '+res.status);
+      var data=await res.json();
+      var targets=(data.targets||[]).slice(0,3);
+      if(!targets.length) throw new Error('no fast targets');
+      var probed=await Promise.all(targets.map(async function(t){
+        var srv=fastServer(t);
+        try{ return {server:srv, ping:await candidatePing(srv, ph.signal, 1)}; }
+        catch(e){ return null; }
+      }));
+      probed=probed.filter(Boolean).sort(function(a,b){ return a.ping-b.ping; });
+      return probed[0]||null;
+    }catch(e){
+      if(userStop) throw e;
+      return null;
+    }finally{ ph.done(); }
+  }
+
+  async function selectableCandidate(server, signal){
+    var ph=phaseSignal(signal, 3500);
+    try{
+      return {server:server, ping:await candidatePing(server, ph.signal, 2)};
+    }catch(e){
+      if(userStop) throw e;
+      return null;
+    }finally{ ph.done(); }
+  }
+
+  // ping every candidate in parallel; lowest latency wins the whole test
+  async function selectServer(signal){
+    setPhase('ping','SERVER','ms');
+    gaugeScale=1.6; liveUnit='ms'; liveTarget=0; shown=0;
+    startGaugeLoop();
+
+    var jobs=[
+      fastCandidate(signal),
+      selectableCandidate(cfServer(), signal),
+      selectableCandidate(libreServer('Tokyo','https://librespeed.a573.net/backend/'), signal),
+      selectableCandidate(libreServer('Amsterdam','https://amsspeed.sharktech.net/backend/'), signal),
+      // Google reference ping (cannot carry throughput, never selected)
+      (async function(){
+        var ph=phaseSignal(signal, 1500);
+        try{
+          await pingOnce('https://www.google.com/generate_204', ph.signal, {noCors:true});
+          await pingOnce('https://www.google.com/generate_204', ph.signal, {noCors:true});
+        }catch(e){ if(userStop) throw e; }
+        finally{ ph.done(); }
+        return null;
+      })()
+    ];
+    var results=await Promise.all(jobs);
+    var ok=results.filter(Boolean).sort(function(a,b){ return a.ping-b.ping; });
+    if(!ok.length) throw new Error('no reachable server');
+    var best=ok[0];
+    setServerLabel(best.server.city);
+    liveTarget=best.ping;
+    return best.server;
+  }
+
+  // ping against the selected server: median of trimmed samples + jitter
+  async function measurePing(server, signal){
+    var samples=[];
+    for(var i=0;i<10;i++){
+      var r=await pingOnce(server.pingUrl(false), signal, server.pingOpts);
+      samples.push(r.ms);
+      liveTarget=r.ms;
+    }
+    var sorted=samples.slice().sort(function(a,b){ return a-b; });
+    var trimmed=sorted.slice(1,-1);
+    var mid=Math.floor(trimmed.length/2);
+    var median=trimmed.length%2 ? trimmed[mid]
+                                 : (trimmed[mid-1]+trimmed[mid])/2;
+    var jitter=0;
+    for(var j=1;j<samples.length;j++) jitter+=Math.abs(samples[j]-samples[j-1]);
+    jitter/=(samples.length-1);
+    return { ping:median, jitter:jitter };
+  }
+
+  // live-rate tracker for the gauge; final result is the TRUE overall
+  // rate over the whole measurement window after a 2-second warm-up ramp
+  // is discarded — every dip counts, no best-window picking, so if the
+  // line really runs at 33 Mbps the result says 33, not ~40
+  function rateTracker(getTotal){
+    var start=performance.now(), samples=[{t:start,total:0}];
+    var iv=setInterval(function(){
+      var now=performance.now(), total=getTotal();
+      samples.push({t:now,total:total});
+      var s0=samples[0];
+      for(var i=samples.length-1;i>=0;i--){
+        if(now-samples[i].t>=1200){ s0=samples[i]; break; }
+      }
+      var dt=(now-s0.t)/1000;
+      if(dt>0.25) liveTarget=(total-s0.total)*8/dt/1e6;
+    },200);
+    return {
+      cancel:function(){ clearInterval(iv); },
+      finish:function(){
+        clearInterval(iv);
+        var total=getTotal();
+        samples.push({t:performance.now(),total:total});
+        if(total===0) throw new Error('no bytes transferred');
+        // true overall average: all bytes after the warm-up, over all
+        // the time after the warm-up — dips pull the result down
+        var WARM=2000, warmSample=samples[0];
+        for(var k=0;k<samples.length;k++){
+          if(samples[k].t-start>=WARM){ warmSample=samples[k]; break; }
+        }
+        var last=samples[samples.length-1];
+        var secs=(last.t-warmSample.t)/1000;
+        if(secs<0.5){ // very short run: average over everything
+          secs=(last.t-start)/1000;
+          return total*8/Math.max(secs,0.1)/1e6;
+        }
+        return (total-warmSample.total)*8/secs/1e6;
+      }
+    };
+  }
+
+  async function measureDownload(server, signal){
+    var DUR=10000, STREAMS=6, total=0, errors=0, start=performance.now();
+    var phase=phaseSignal(signal, DUR+3000);
+    var tracker=rateTracker(function(){ return total; });
+    async function worker(){
+      while(!phase.signal.aborted && performance.now()-start<DUR){
+        try{
+          var res=await fetch(server.downUrl(),
+            {cache:'no-store', signal:phase.signal});
+          if(!res.ok || !res.body) throw new Error('bad response');
+          var reader=res.body.getReader();
+          while(true){
+            var chunk=await reader.read();
+            if(chunk.done) break;
+            total+=chunk.value.byteLength;
+            if(performance.now()-start>=DUR){
+              try{ reader.cancel(); }catch(e){}
+              break;
+            }
+          }
+        }catch(e){
+          if(phase.signal.aborted) break;
+          errors++;
+          if(total===0 && errors>=8) break;
+          await sleep(250);
+        }
+      }
+    }
+    var workers=[];
+    for(var i=0;i<STREAMS;i++) workers.push(worker());
+    await Promise.all(workers);
+    phase.done();
+    return tracker.finish();
+  }
+
+  async function measureUpload(server, signal, downMbps){
+    var DUR=9000, STREAMS=6, total=0, errors=0, start=performance.now();
+    var phase=phaseSignal(signal, DUR+3000);
+    var tracker=rateTracker(function(){ return total; });
+    var workers=[], i;
+    // bytes are counted only when the server has received a whole chunk
+    // (never when handed to a browser buffer), so upload cannot spike
+    // above the real line rate the way buffered counting did (126 Mbps)
+
+    var SIZE = downMbps>=100 ? 4000000 : downMbps>=40 ? 2000000
+             : downMbps>=15 ? 1000000 : 500000;
+    var buf2=new Uint8Array(SIZE);
+    for(i=0;i<SIZE;i+=65536){
+      crypto.getRandomValues(buf2.subarray(i, Math.min(i+65536,SIZE)));
+    }
+    var payload=new Blob([buf2], {type:'text/plain'});
+    async function chunkWorker(){
+      while(!phase.signal.aborted && performance.now()-start<DUR){
+        try{
+          var res=await fetch(server.upUrl,
+            {method:'POST', body:payload, cache:'no-store', signal:phase.signal});
+          if(!res.ok) throw new Error('bad response');
+          await res.text();
+          total+=SIZE;
+        }catch(e){
+          if(phase.signal.aborted) break;
+          errors++;
+          if(total===0 && errors>=8) break;
+          await sleep(250);
+        }
+      }
+    }
+    for(i=0;i<STREAMS;i++) workers.push(chunkWorker());
+    await Promise.all(workers);
+    phase.done();
+    return tracker.finish();
+  }
+
+  async function runReal(){
+    running=true; userStop=false;
+    testAbort=new AbortController();
+    btn.classList.add('stop'); btnText.textContent='STOP';
+    setMode(true);
+    setServerLabel(null);
+    resetTiles();
+
+    try{
+      // closest server first, then ping / download / upload against it
+      var server=await selectServer(testAbort.signal);
+
+      setPhase('ping','PING','ms');
+      var pingPhase=phaseSignal(testAbort.signal, 15000);
+      var p=await measurePing(server, pingPhase.signal);
+      pingPhase.done();
+      document.getElementById('vPing').textContent=Math.round(p.ping);
+      document.getElementById('vJitter').textContent=p.jitter.toFixed(1);
+      flash('tilePing'); flash('tileJitter'); markOk('ping');
+
+      setPhase('down','DOWNLOAD','Mbps');
+      gaugeScale=1; liveUnit='Mbps'; liveTarget=0; shown=0;
+      var down=await measureDownload(server, testAbort.signal);
+      if(userStop) throw new Error('stopped');
+      document.getElementById('vDown').textContent=fmt(down);
+      flash('tileDown'); markOk('down');
+
+      // upload (a failure here keeps the real download/ping)
+      setPhase('up','UPLOAD','Mbps');
+      liveTarget=0; shown=0;
+      var up=null;
+      try{
+        up=await measureUpload(server, testAbort.signal, down);
+        if(userStop) throw new Error('stopped');
+        document.getElementById('vUp').textContent=fmt(up);
+        flash('tileUp'); markOk('up');
+      }catch(e){
+        if(userStop) throw e;
+        steps.up.classList.remove('live');
+      }
+
+      finish(down, up===null?0:up, p.ping, p.jitter);
+    }catch(e){
+      stopGaugeLoop();
+      if(userStop) return; // stopTest already reset the UI
+      // no server reachable: clearly-labelled demo fallback
+      setMode(false);
+      setServerLabel(null);
+      runDemo();
+    }
+  }
+
+  // ---------- demo fallback (only when the live test cannot run) ----------
+  function runDemo(){
+    running=true;
+    btn.classList.add('stop'); btnText.textContent='STOP';
+    resetTiles();
+
+    var tPing=8+Math.random()*26,
+        tJitter=1+Math.random()*5,
+        tDown=30+Math.random()*85,
+        tUp=tDown*(0.35+Math.random()*0.35);
+    var samples={down:[],up:[]};
+    var noise=0;
+    var phases=[
+      {name:'ping', label:'PING', unit:'ms', dur:1500},
+      {name:'down', label:'DOWNLOAD', unit:'Mbps', dur:4200},
+      {name:'up',   label:'UPLOAD',   unit:'Mbps', dur:3600}
+    ];
+    var pi=0, phaseStart=performance.now(), lastFrame=performance.now();
+    setPhase('ping','PING','ms');
+
+    function frame(now){
+      if(!running) return;
+      var ph=phases[pi], t=(now-phaseStart)/ph.dur;
+      if(t>=1){
+        if(ph.name==='ping'){
+          document.getElementById('vPing').textContent=Math.round(tPing);
+          document.getElementById('vJitter').textContent=tJitter.toFixed(1);
+          flash('tilePing'); flash('tileJitter'); markOk('ping');
+        }else if(ph.name==='down'){
+          tDown=samples.down.reduce(function(a,b){return a+b;},0)/Math.max(1,samples.down.length);
+          document.getElementById('vDown').textContent=fmt(tDown);
+          flash('tileDown'); markOk('down');
+        }else{
+          tUp=samples.up.reduce(function(a,b){return a+b;},0)/Math.max(1,samples.up.length);
+          document.getElementById('vUp').textContent=fmt(tUp);
+          flash('tileUp'); markOk('up');
+        }
+        pi++;
+        if(pi>=phases.length){ finish(tDown,tUp,tPing,tJitter); return; }
+        phaseStart=now; t=0; ph=phases[pi];
+        setPhase(ph.name, ph.label, ph.unit);
+      }
+      noise += (Math.random()-0.5)*0.14;
+      noise *= 0.92;
+      var ramp=Math.min(1, t*3.2);
+      var target = ph.name==='ping'? tPing : ph.name==='down'? tDown : tUp;
+      var live = target * ramp * (1+noise);
+      if(ph.name==='ping') live = tPing*(0.75+Math.random()*0.5);
+      live=Math.max(0,live);
+      if(t>0.25 && ph.name!=='ping') samples[ph.name].push(live);
+      var fdt=Math.min(50, now-lastFrame); lastFrame=now;
+      shown += (live-shown)*(1-Math.exp(-fdt/70));
+      renderGauge(ph.name==='ping'? shown*1.6 : shown);
+      bigNum.textContent = ph.name==='ping'? String(Math.round(live)) : fmt(shown);
+      demoRaf=requestAnimationFrame(frame);
+    }
+    demoRaf=requestAnimationFrame(frame);
+  }
+
+  function finish(down,up,ping,jitter){
+    running=false;
+    stopGaugeLoop();
+    btn.classList.remove('stop'); btnText.textContent='TEST AGAIN';
+    setPhase('done','DONE','Mbps');
+    shown=down; renderGauge(down); bigNum.textContent=fmt(down);
+    verdict(down,up,ping,jitter);
+    var now=new Date();
+    var hh=now.getHours(), mm=('0'+now.getMinutes()).slice(-2);
+    var when=((hh%12)||12)+':'+mm+(hh>=12?' PM':' AM');
+    history.forEach(function(h){ h.fresh=false; });
+    history.push({when:when, down:down, up:up, ping:ping, fresh:true});
+    if(history.length>9) history.shift();
+    drawChart();
+  }
+
+  function stopTest(){
+    running=false; userStop=true;
+    if(testAbort) testAbort.abort();
+    stopGaugeLoop();
+    if(demoRaf) cancelAnimationFrame(demoRaf);
+    btn.classList.remove('stop'); btnText.textContent='START TEST';
+    setServerLabel(null);
+    setPhase('','READY','Mbps');
+    Object.keys(steps).forEach(function(k){ steps[k].classList.remove('live'); });
+    shown=0; liveTarget=0; renderGauge(0); bigNum.textContent='0';
+  }
+
+  btn.addEventListener('click', function(){ running? stopTest() : runReal(); });
+  retryBtn.addEventListener('click', function(){ if(!running) runReal(); });
+})();
+</script>
+</body>
+</html>
